@@ -5269,10 +5269,10 @@
                              المبنى قيد الانتظار
                          </div>
 
-                         <button onclick="updateBuildingStatus('${id}', 'approved')"
-                             style="background:#10b981;color:#fff;border:none;padding:6px 12px;margin:4px;border-radius:4px;cursor:pointer;">
-                             موافق
-                         </button>
+                         <button onclick="updateBuildingStatus('${id}', 'approved', this)"
+                            style="background:#10b981;color:#fff;border:none;padding:6px 12px;margin:4px;border-radius:4px;cursor:pointer;">
+                            موافق
+                        </button>
 
                          <button onclick="updateBuildingStatus('${id}', 'rejected')"
                              style="background:#ef4444;color:#fff;border:none;padding:6px 12px;margin:4px;border-radius:4px;cursor:pointer;">
@@ -5311,11 +5311,23 @@
         }
 
 
-        async function updateBuildingStatus(buildingId, newStatus) {
+
+        async function updateBuildingStatus(buildingId, newStatus, button = null) {
+            let originalText = "";
+
             try {
                 if (!selectedFeature) {
                     showToast("لم يتم تحديد مبنى");
                     return;
+                }
+
+                // تعطيل الزر وتغيير النص أثناء التنفيذ
+                if (button) {
+                    originalText = button.textContent;
+                    button.disabled = true;
+                    button.textContent = "جاري التنفيذ...";
+                    button.style.opacity = "0.6";
+                    button.style.cursor = "not-allowed";
                 }
 
                 const feature = selectedFeature;
@@ -5342,29 +5354,57 @@
                 const result = await response.json().catch(() => ({}));
 
                 if (response.ok) {
-                    // Close popups
-                    const popups = document.querySelectorAll(".mapboxgl-popup, .maplibregl-popup, .mapHero-popup");
+                    // إغلاق النوافذ المنبثقة
+                    const popups = document.querySelectorAll(
+                        ".mapboxgl-popup, .maplibregl-popup, .mapHero-popup"
+                    );
                     popups.forEach((p) => p.remove());
 
-                    if (window.currentPopup && typeof window.currentPopup.remove === "function") {
-                        try { window.currentPopup.remove(); } catch { }
+                    if (window.currentPopup &&
+                        typeof window.currentPopup.remove === "function") {
+                        try {
+                            window.currentPopup.remove();
+                        } catch { }
+
                         window.currentPopup = null;
                     }
 
-                    showToast(newStatus === "approved" ? "تم قبول المبنى" : "تم رفض المبنى");
+                    showToast(
+                        newStatus === "approved"
+                            ? "تم قبول المبنى"
+                            : "تم رفض المبنى"
+                    );
 
-                    // Clear selection layers
-                    if (map.getLayer("approvement-fill")) map.removeLayer("approvement-fill");
-                    // if (map.getLayer("approvement-outline")) map.removeLayer("approvement-outline");
-                    if (map.getSource("approvement-building")) map.removeSource("approvement-building");
+                    // إزالة طبقات التحديد
+                    if (map.getLayer("approvement-fill")) {
+                        map.removeLayer("approvement-fill");
+                    }
+
+                    if (map.getSource("approvement-building")) {
+                        map.removeSource("approvement-building");
+                    }
 
                     await filterBuildings("pending");
+
                 } else {
-                    showToast("فشل التحديث: " + (result.message || "خطأ غير معروف"));
+                    showToast(
+                        "فشل التحديث: " +
+                        (result.message || "خطأ غير معروف")
+                    );
                 }
+
             } catch (err) {
                 console.error(err);
                 showToast("حدث خطأ أثناء الاتصال بالخادم");
+
+            } finally {
+                // إعادة الزر لحالته الطبيعية عند انتهاء العملية
+                if (button) {
+                    button.disabled = false;
+                    button.textContent = originalText;
+                    button.style.opacity = "1";
+                    button.style.cursor = "pointer";
+                }
             }
         }
 
