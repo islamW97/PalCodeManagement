@@ -1,0 +1,33 @@
+﻿@model List<Building>
+
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+<h2>Pending Buildings</h2>
+<a href="/Building/Create">Add New Building</a>
+
+<table class="table">
+    <thead>
+        <tr>
+            <th>PostalCode</th>
+            <th>Type</th>
+            <th>Status</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var b in Model)
+        {
+            <tr>
+                <td>@b.Feature?.Properties?.Postal</td>
+                <td>@b.Feature?.Properties?.Type</td>
+                <td>@b.Status</td>
+                <td>
+                    <a href="/Building/Details?id=@b.Id">Details</a> |
+                    <a href="/Building/Edit?id=@b.Id">Edit</a> |
+                    <a href="/Building/Delete?id=@b.Id" onclick="return confirm('Are you sure?')">Delete</a>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+<!-- ✅ Enable client-side validation -->

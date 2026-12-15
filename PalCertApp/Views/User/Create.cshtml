@@ -1,0 +1,118 @@
+﻿@model UserDto
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+
+<h2>Create User</h2>
+
+<!-- ✅ Notification messages -->
+
+
+<form asp-action="Create" method="post">
+    <div class="mb-3">
+        <label asp-for="Name"></label>
+        <input asp-for="Name" class="form-control" />
+        <span asp-validation-for="Name" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Email"></label>
+        <input asp-for="Email" class="form-control" />
+        <span asp-validation-for="Email" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Phone"></label>
+        <input asp-for="Phone" class="form-control" />
+        <span asp-validation-for="Phone" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Password"></label>
+        <input asp-for="Password" class="form-control" type="password" />
+        <span asp-validation-for="Password" class="text-danger"></span>
+    </div>
+
+    <div class="form-check">
+        <input asp-for="Enabled" class="form-check-input" />
+        <label asp-for="Enabled" class="form-check-label"></label>
+    </div>
+
+    <div class="form-check">
+        <input asp-for="Activated" class="form-check-input" />
+        <label asp-for="Activated" class="form-check-label"></label>
+    </div>
+
+    <div class="form-check">
+        <input asp-for="Locked" class="form-check-input" />
+        <label asp-for="Locked" class="form-check-label"></label>
+    </div>
+
+    <div class="form-check">
+        <input asp-for="PhoneVerified" class="form-check-input" />
+        <label asp-for="PhoneVerified" class="form-check-label"></label>
+    </div>
+
+    <div class="form-check">
+        <input asp-for="AccountNonExpired" class="form-check-input" />
+        <label asp-for="AccountNonExpired" class="form-check-label"></label>
+    </div>
+
+    <div class="form-check">
+        <input asp-for="AccountNonLocked" class="form-check-input" />
+        <label asp-for="AccountNonLocked" class="form-check-label"></label>
+    </div>
+
+    <div class="form-check">
+        <input asp-for="CredentialsNonExpired" class="form-check-input" />
+        <label asp-for="CredentialsNonExpired" class="form-check-label"></label>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Username"></label>
+        <input asp-for="Username" class="form-control" />
+        <span asp-validation-for="Username" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="RemainingTrials"></label>
+        <input asp-for="RemainingTrials" class="form-control" />
+        <span asp-validation-for="RemainingTrials" class="text-danger"></span>
+    </div>
+    <div class="mb-3">
+        <label>Roles</label>
+        <div class="form-check">
+            <input class="form-check-input" type="checkbox" name="Roles" value="ADMIN" id="authAdmin" />
+            <label class="form-check-label" for="authAdmin">ADMIN</label>
+        </div>
+        <div class="form-check">
+            <input class="form-check-input" type="checkbox" name="Roles" value="STAFF" id="authStaff" />
+            <label class="form-check-label" for="authStaff">STAFF</label>
+        </div>
+        <div class="form-check">
+            <input class="form-check-input" type="checkbox" name="Roles" value="GOV" id="authGov" />
+            <label class="form-check-label" for="authGov">GOV</label>
+        </div>
+        <div class="form-check">
+            <input class="form-check-input" type="checkbox" name="Roles" value="FINANCIAL_INSTITUTE" id="authFin" />
+            <label class="form-check-label" for="authFin">FINANCIAL_INSTITUTE</label>
+        </div>
+        <div class="form-check">
+            <input class="form-check-input" type="checkbox" name="Roles" value="PRIVATE_SECTOR" id="authPrivate" />
+            <label class="form-check-label" for="authPrivate">PRIVATE_SECTOR</label>
+        </div>
+        <div class="form-check">
+            <input class="form-check-input" type="checkbox" name="Roles" value="DEVELOPER" id="authDev" />
+            <label class="form-check-label" for="authDev">DEVELOPER</label>
+        </div>
+        <div class="form-check">
+            <input class="form-check-input" type="checkbox" name="Roles" value="PUBLIC" id="authPublic" />
+            <label class="form-check-label" for="authPublic">PUBLIC</label>
+        </div>
+        <span asp-validation-for="Roles" class="text-danger"></span>
+    </div>
+
+
+    <button type="submit" class="btn btn-primary">Create</button>
+</form>

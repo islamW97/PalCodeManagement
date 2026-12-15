@@ -1,0 +1,53 @@
+﻿@model Building
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewData["Title"] = "Create Building";
+}
+
+<h2>@ViewData["Title"]</h2>
+
+<form asp-action="Create" method="post">
+    @Html.AntiForgeryToken()
+
+    <!-- Building Type -->
+    <div class="form-group">
+        <label asp-for="Feature.Properties.Type"></label>
+        <input asp-for="Feature.Properties.Type" class="form-control" placeholder="e.g. governmental" />
+        <span asp-validation-for="Feature.Properties.Type" class="text-danger"></span>
+    </div>
+
+    <!-- Status Dropdown -->
+    <div class="form-group mt-3">
+        <label asp-for="Status"></label>
+        <select asp-for="Status" class="form-control">
+            <option value="">---</option>
+            <option>pending</option>
+            <option>approved</option>
+            <option>rejected</option>
+        </select>
+        <span asp-validation-for="Status" class="text-danger"></span>
+    </div>
+
+    <!-- Coordinates -->
+    <div class="form-group mt-3">
+        <label for="Feature.Geometry.CoordinatesRaw">Coordinates (MultiPolygon JSON)</label>
+        <textarea asp-for="Feature.Geometry.CoordinatesRaw"
+                  class="form-control"
+                  rows="10"
+                  placeholder='[[
+  [
+    [
+      [35.203076, 31.954503],
+      [35.203157, 31.954443],
+      [35.203105, 31.954384],
+      [35.203076, 31.954503]
+    ]
+  ]
+]]'></textarea>
+        <span asp-validation-for="Feature.Geometry.CoordinatesRaw" class="text-danger"></span>
+    </div>
+
+    <!-- Submit -->
+    <button type="submit" class="btn btn-primary mt-3">Create</button>
+</form>
+

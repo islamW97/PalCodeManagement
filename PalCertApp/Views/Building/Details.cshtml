@@ -1,0 +1,30 @@
+﻿@using System.Text.Json;
+@using System.Text.Json.Serialization;
+@model Building
+
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewData["Title"] = "Building Details";
+}
+
+<h2>@ViewData["Title"]</h2>
+
+<div class="form-group">
+    <label>Status:</label>
+    <p class="form-control-plaintext">@Model.Status</p>
+</div>
+
+<div class="form-group">
+    <label>Coordinates:</label>
+    <p class="form-control-plaintext">
+        @JsonSerializer.Serialize(Model.Feature.Geometry.Coordinates)
+    </p>
+</div>
+
+<div class="form-group">
+    <label>Type:</label>
+    <p class="form-control-plaintext">@Model.Feature.Properties.Type</p>
+</div>
+
+
+<a href="/Building/Pending" class="btn btn-secondary mt-3">Back to List</a>

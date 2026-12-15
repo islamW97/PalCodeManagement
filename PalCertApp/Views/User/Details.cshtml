@@ -1,0 +1,76 @@
+﻿@model UserDto
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewData["Title"] = "User Details";
+}
+
+<h2>@ViewData["Title"]</h2>
+
+<div class="form-group">
+    <label>Name:</label>
+    <p class="form-control-plaintext">@Model.Name</p>
+</div>
+
+<div class="form-group">
+    <label>Email:</label>
+    <p class="form-control-plaintext">@Model.Email</p>
+</div>
+
+<div class="form-group">
+    <label>Username:</label>
+    <p class="form-control-plaintext">@Model.Username</p>
+</div>
+
+<div class="form-group">
+    <label>Phone:</label>
+    <p class="form-control-plaintext">@Model.Phone</p>
+</div>
+
+<div class="form-group">
+    <label>Remaining Trials:</label>
+    <p class="form-control-plaintext">@Model.RemainingTrials</p>
+</div>
+
+<div class="form-check">
+    <label>Enabled:</label>
+    <input type="checkbox" disabled="disabled" @(Model.Enabled ? "checked" : "") />
+</div>
+
+<div class="form-check">
+    <label>Locked:</label>
+    <input type="checkbox" disabled="disabled" @(Model.Locked ? "checked" : "") />
+</div>
+
+<div class="form-check">
+    <label>Activated:</label>
+    <input type="checkbox" disabled="disabled" @(Model.Activated ? "checked" : "") />
+</div>
+
+<div class="form-check">
+    <label>Phone Verified:</label>
+    <input type="checkbox" disabled="disabled" @(Model.PhoneVerified ? "checked" : "") />
+</div>
+
+<div class="form-check">
+    <label>Account Non Expired:</label>
+    <input type="checkbox" disabled="disabled" @(Model.AccountNonExpired ? "checked" : "") />
+</div>
+
+<div class="form-check">
+    <label>Credentials Non Expired:</label>
+    <input type="checkbox" disabled="disabled" @(Model.CredentialsNonExpired ? "checked" : "") />
+</div>
+
+<div class="form-check">
+    <label>Account Non Locked:</label>
+    <input type="checkbox" disabled="disabled" @(Model.AccountNonLocked ? "checked" : "") />
+</div>
+
+<div class="form-group mt-3">
+    <label>Authorities:</label>
+    <p class="form-control-plaintext">
+        @string.Join(", ", Model.Authorities?.Select(a => a.authority) ?? Enumerable.Empty<string>())
+    </p>
+</div>
+
+<a href="/User/Index" class="btn btn-secondary mt-3">Back to List</a>

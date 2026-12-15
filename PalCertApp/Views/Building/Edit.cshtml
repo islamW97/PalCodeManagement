@@ -1,0 +1,43 @@
+﻿@model Building
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewData["Title"] = "Edit Building";
+}
+
+<h2>@ViewData["Title"]</h2>
+
+
+
+<!-- ✅ Begin Form -->
+<form asp-action="Edit" method="post">
+    @Html.AntiForgeryToken()
+
+    <input asp-for="Id" type="hidden" />
+
+    <div class="form-group">
+        <label asp-for="Feature.Properties.Type"></label>
+        <input asp-for="Feature.Properties.Type" class="form-control" />
+        <span asp-validation-for="Feature.Properties.Type" class="text-danger"></span>
+    </div>
+
+    <div class="form-group">
+        <label asp-for="Status"></label>
+        <select asp-for="Status" class="form-control">
+            <option>---</option>
+            <option>pending</option>
+            <option>approved</option>
+            <option>rejected</option>
+        </select>
+        <span asp-validation-for="Status" class="text-danger"></span>
+    </div>
+
+    <div class="form-group">
+        <label for="CoordinatesJson">Coordinates (JSON)</label>
+        <textarea asp-for="CoordinatesJson" class="form-control"rows="10"></textarea>
+        <span asp-validation-for="CoordinatesJson" class="text-danger"></span>
+    </div>
+    <button type="submit" class="btn btn-primary mt-3">Save</button>
+</form>
+
+<!-- ✅ Enable client-side validation -->
+

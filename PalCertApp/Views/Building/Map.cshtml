@@ -1,0 +1,661 @@
+﻿            let currentMarker;
+            let hoverPopup;
+
+
+            // Search for postal codes using proxy
+            async function searchPostalCode(query) {
+                console.log(`📮 Searching postal code via proxy: "${query}"`);
+                try {
+                    const data = await fetch('/Map/search', { key: query });
+
+                    if (data && data.data) {
+                        console.log(`✅ Found ${data.data.length} postal code results via proxy`);
+                        return data;
+                    } else {
+                        console.warn('⚠️ Unexpected postal code response format from proxy:', data);
+                        return { data: [] };
+                    }
+                } catch (error) {
+                    console.error('❌ Postal code search failed via proxy:', error);
+                    return null;
+                }
+            }
+
+            // Search for places using proxy
+            async function searchPlace(query) {
+                console.log(`🏘️ Searching place via proxy: "${query}"`);
+                try {
+                    const data = await fetch('/Map/place-search', { key: query });
+
+                    if (data && data.data) {
+                        console.log(`✅ Found ${data.data.length} place results via proxy`);
+                        return data;
+                    } else {
+                        console.warn('⚠️ Unexpected place response format from proxy:', data);
+                        return { data: [] };
+                    }
+                } catch (error) {
+                    console.error('❌ Place search failed via proxy:', error);
+                    return null;
+                }
+            }
+
+            // Reverse geocoding for postal codes using proxy
+            async function reverseGeocodePostal(lat, lon) {
+                try {
+                    const data = await fetch('/Map/reverse-geocode', {
+                        latitude: lat,
+                        longitude: lon
+                    });
+                    return data;
+                } catch (error) {
+                    console.error('Error in postal reverse geocoding via proxy:', error);
+                    return null;
+                }
+            }
+
+            // Reverse geocoding for places using proxy
+            async function reverseGeocodePlace(lat, lon) {
+                try {
+                    const data = await fetch('/Map/place-reverse-geocode', {
+                        latitude: lat,
+                        longitude: lon
+                    });
+                    return data;
+                } catch (error) {
+                    console.error('Error in place reverse geocoding via proxy:', error);
+                    return null;
+                }
+            }
+
+            // Autocomplete for places using proxy
+            async function getAutocomplete(query) {
+                try {
+                    const data = await fetch('/Map/place-autocomplete', { key: query });
+                    return data;
+                } catch (error) {
+                    console.error('Error in autocomplete via proxy:', error);
+                    return null;
+                }
+            }
+
+            // Test proxy connection on page load
+            async function testProxyConnection() {
+                try {
+                    console.log('🧪 Testing proxy connection...');
+                    const response = await fetch(`${API_BASE}/health`);
+                    if (response.ok) {
+                        const health = await response.json();
+                        console.log('✅ Proxy API is healthy:', health);
+                        return true;
+                    } else {
+                        console.error('❌ Proxy API health check failed:', response.status);
+                        return false;
+                    }
+                } catch (error) {
+                    console.error('❌ Proxy connection test failed:', error);
+
+                    // Show user-friendly message
+                    const sidebar = document.getElementById('sidebar');
+                    const resultsList = document.getElementById('results-list');
+                    
+
+
+                    resultsList.innerHTML = `
+<div style="padding: 30px; text-align: center;">
+    <div style="font-size: 3rem; margin-bottom: 15px; color: #f59e0b;">⚠️</div>
+    <div style="color: #f59e0b; font-size: 1.1rem; font-weight: 600;">خادم ASP.NET API غير متاح</div>
+    <div style="color: #6b7280; font-size: 0.9rem; margin: 15px 0; padding: 15px; background: #fefbf0; border-radius: 8px; border: 1px solid #f59e0b;">
+        <strong>يرجى التأكد من:</strong><br>
+        • تشغيل مشروع ASP.NET على المنفذ الصحيح<br>
+        • الوصول إلى: <code style="background: #fff; padding: 2px 4px; border-radius: 4px;">${API_BASE}/health</code><br>
+        • إعدادات CORS مُفعّلة بشكل صحيح
+    </div>
+    <button onclick="testProxyConnection()" style="background: #f59e0b; color: white; border: none; padding: 10px 20px; border-radius: 6px; font-size: 0.9rem; cursor: pointer;">
+        إعادة اختبار الاتصال
+    </button>
+</div>
+                `;
+                    return false;
+                }
+            }
+
+
+            function flyToLocation(lon, lat, name, props = {}) {
+                try {
+                    if (currentMarker) currentMarker.remove();
+
+                    // عنصر الماركر
+                    const el = document.createElement('div');
+                    el.className = 'pulse-marker';
+                    el.title = name || '';
+
+                    // محتوى الـ Popup
+                    let popupHTML = `<strong>${name || 'موقع'}</strong>
+<br>Lat: ${(+lat).toFixed(5)}
+<br>Lon: ${(+lon).toFixed(5)}
+<br>
+<br>`;
+                    for (const [key, value] of Object.entries(props || {})) {
+                        if (value !== undefined && value !== null && value !== '') {
+                            popupHTML += `<strong>${key}:</strong> ${value}
+<br>`;
+                        }
+                    }
+
+                    let marker;
+                    try {
+                        // المحاولة الأولى: أسلوب الخيارات (element داخل options)
+                        marker = new mapHero.Marker({ element: el, anchor: 'bottom' });
+                        console.log('✅ Marker constructed with options object.');
+                    } catch {
+                        // المحاولة الثانية: أسلوب تمرير العنصر كأول وسيطة
+                        marker = new mapHero.Marker(el, { anchor: 'bottom' });
+                        console.log('✅ Marker constructed with element argument.');
+                    }
+
+                    currentMarker = marker
+                        .setLngLat([Number(lon), Number(lat)])
+                        .setPopup(new mapHero.Popup().setHTML(popupHTML))
+                        .addTo(map);
+
+                    // افتح الـPopup مباشرة
+                    currentMarker.togglePopup();
+
+                    // سجّل للتأكد
+                    console.log('📍 Marker placed at:', { lon, lat });
+                } catch (err) {
+                    console.error('❌ Failed to place marker:', err);
+                }
+            }
+
+
+
+            // Main search function with comprehensive debugging
+            async function performSearch() {
+                const query = document.getElementById("search-input").value.trim();
+                if (!query) {
+                    alert("يرجى إدخال نص للبحث");
+                    return;
+                }
+
+                console.log(`🚀 Starting search for: "${query}"`);
+                console.log(`🌐 Current URL: ${window.location.href}`);
+                console.log(`🖥️ User Agent: ${navigator.userAgent}`);
+
+                // Get search type from radio buttons
+                const searchTypeElement = document.querySelector('input[name="search-type"]:checked');
+                const searchType = searchTypeElement ? searchTypeElement.value : 'name';
+
+                console.log(`🔍 Search type: ${searchType}`);
+
+                // Show loading state
+                const searchBtn = document.querySelector('.search-btn');
+                const originalHTML = searchBtn.innerHTML;
+                searchBtn.innerHTML = '<div style="width:16px;height:16px;border:2px solid #3b82f6;border-top:2px solid transparent;border-radius:50%;animation:spin 1s linear infinite;"></div>';
+                searchBtn.disabled = true;
+
+                // Show loading in sidebar
+                const sidebar = document.getElementById('sidebar');
+                const resultsList = document.getElementById('results-list');
+                showSidebar();
+                resultsList.innerHTML = `
+<div style="padding: 20px; text-align: center;">
+    <div style="width:40px;height:40px;border:3px solid #3b82f6;border-top:3px solid transparent;border-radius:50%;animation:spin 1s linear infinite;margin:0 auto 15px;"></div>
+    <div style="color: #3b82f6; font-weight: 600;">جاري البحث...</div>
+    <div style="color: #6b7280; font-size: 0.9rem; margin-top: 5px;">${searchType === 'postal' ? 'بحث في الرموز البريدية' : 'بحث في الأماكن'}</div>
+</div>
+              `;
+
+                let searchResults;
+
+                try {
+                    const startTime = Date.now();
+
+                    if (searchType === 'postal') {
+                        console.log('📮 Executing postal code search...');
+                        searchResults = await searchPostalCode(query);
+                    } else {
+                        console.log('🏘️ Executing place search...');
+                        searchResults = await searchPlace(query);
+                    }
+
+                    const endTime = Date.now();
+                    console.log(`⏱️ Search completed in ${endTime - startTime}ms`);
+                    console.log('📊 Raw search results:', searchResults);
+
+                    if (!searchResults) {
+                        throw new Error('البحث فشل - لا توجد استجابة من الخادم');
+                    }
+
+                    if (!searchResults.data || !Array.isArray(searchResults.data)) {
+                        throw new Error('تنسيق الاستجابة غير صحيح - البيانات مفقودة أو ليست مصفوفة');
+                    }
+
+                    if (searchResults.data.length === 0) {
+                        resultsList.innerHTML = `
+<div style="padding: 30px; text-align: center;">
+    <div style="font-size: 3rem; margin-bottom: 15px;">🔍</div>
+    <div style="color: #6b7280; font-size: 1.1rem; font-weight: 600;">لم يتم العثور على نتائج</div>
+    <div style="color: #9ca3af; font-size: 0.9rem; margin-top: 8px;">جرب البحث بكلمات مختلفة</div>
+</div>
+                  `;
+                        return;
+                    }
+
+                    console.log(`✅ Found ${searchResults.data.length} results`);
+                    displaySearchResults(searchResults.data, searchType);
+
+                } catch (error) {
+                    console.error('❌ Search failed with error:', error);
+
+                    resultsList.innerHTML = `
+<div style="padding: 30px; text-align: center;">
+    <div style="font-size: 3rem; margin-bottom: 15px; color: #ef4444;">⚠️</div>
+    <div style="color: #ef4444; font-size: 1.1rem; font-weight: 600;">خطأ في البحث</div>
+    <div style="color: #6b7280; font-size: 0.9rem; margin: 10px 0; padding: 10px; background: #fef2f2; border-radius: 6px;">
+        ${error.message}
+    </div>
+    <button onclick="performSearch()" style="background: #3b82f6; color: white; border: none; padding: 8px 16px; border-radius: 6px; font-size: 0.9rem; cursor: pointer;">
+        إعادة المحاولة
+    </button>
+</div>
+                `;
+                } finally {
+                    // Restore search button
+                    searchBtn.innerHTML = originalHTML;
+                    searchBtn.disabled = false;
+                }
+            }
+
+            function displaySearchResults(results, searchType) {
+                const sidebar = document.getElementById('sidebar');
+                const resultsList = document.getElementById('results-list');
+
+                console.log(`📊 Displaying ${results.length} results of type: ${searchType}`);
+
+                // Show sidebar
+                showSidebar();
+
+                // Clear previous results
+                resultsList.innerHTML = `<h3 style="color: #1e40af; margin-bottom: 15px;">🔍 نتائج البحث (${results.length})</h3>`;
+
+                if (results.length === 0) {
+                    resultsList.innerHTML += '<div style="padding: 20px; text-align: center; color: #6b7280;">لم يتم العثور على نتائج</div>';
+                    return;
+                }
+
+                let firstZoomed = false; // نضمن الزوم مرة واحدة فقط
+
+                results.forEach((result) => {
+                    const resultDiv = document.createElement('div');
+                    resultDiv.className = 'postal-result';
+
+                    let resultHTML = '';
+                    let lat, lon, displayName;
+
+                    if (searchType === 'postal') {
+                        // ===== استخراج الإحداثيات مع دعم location [lat, lon] =====
+                        displayName = `رمز بريدي: ${result.postalCode || result.code || 'لمبنى'}`;
+
+                        if (Array.isArray(result.location) && result.location.length >= 2) {
+                            lat = Number(result.location[0]);
+                            lon = Number(result.location[1]);
+                        } else {
+                            lat = Number(result.latitude ?? result.lat);
+                            lon = Number(result.longitude ?? result.lng ?? result.lon);
+                        }
+
+                        resultHTML = `
+<div style="padding: 15px;">
+    <strong style="color: #1e40af;">📮 ${displayName}</strong><br>
+    <span style="color: #374151; font-size: 0.9rem;">المنطقة: ${result.area || result.region || result.localityAr || 'غير محدد'}</span><br>
+    <span style="color: #6b7280; font-size: 0.85rem;">المحافظة: ${result.governorate || result.governorateAr || 'غير محدد'}</span><br>
+    ${lat != null && lon != null && !isNaN(lat) && !isNaN(lon) ? `<span style="color: #9ca3af; font-size: 0.8rem;">📍 ${lat.toFixed(4)}, ${lon.toFixed(4)}</span>` : ''}
+</div>
+              `;
+                    } else {
+                        // ===== نتائج الأماكن =====
+                        displayName = result.nameAr || result.nameEn || result.name || 'بدون اسم';
+                        lat = Number(result.latitude ?? result.lat ?? result.location?.lat);
+                        lon = Number(result.longitude ?? result.lng ?? result.lon ?? result.location?.lng);
+
+                        resultHTML = `
+<div style="padding: 15px;">
+    <strong style="color: #1e40af;">🏘️ ${displayName}</strong><br>
+    <span style="color: #374151; font-size: 0.9rem;">النوع: ${result.type || result.category || 'غير محدد'}</span><br>
+    <span style="color: #6b7280; font-size: 0.85rem;">المحافظة: ${result.governorateAr || result.governorateEn || result.governorate || 'غير محدد'}</span><br>
+    ${result.localityAr ? `<span style="color: #6b7280; font-size: 0.85rem;">البلدة: ${result.localityAr}</span><br>` : ''}
+    ${lat != null && lon != null && !isNaN(lat) && !isNaN(lon) ? `<span style="color: #9ca3af; font-size: 0.8rem;">📍 ${lat.toFixed(4)}, ${lon.toFixed(4)}</span>` : ''}
+</div>
+              `;
+                    }
+
+                    resultDiv.innerHTML = resultHTML;
+
+                    // ===== عند الضغط على النتيجة: طيران مع زوم =====
+                    if (lat != null && lon != null && !isNaN(lat) && !isNaN(lon)) {
+                        resultDiv.style.cursor = 'pointer';
+                        resultDiv.onclick = () => {
+                            console.log(`🎯 Flying to: ${displayName} (${lat}, ${lon})`);
+                            map.flyTo({ center: [lon, lat], zoom: 16.8 });
+
+                            const props = searchType === 'postal' ? {
+                                'رمز بريدي': result.postalCode || result.code,
+                                'المنطقة': result.area || result.region,
+                                'المحافظة': result.governorate || result.governorateAr,
+                                'النوع': 'منطقة بريدية'
+                            } : {
+                                'الاسم بالعربية': result.nameAr,
+                                'الاسم بالإنجليزية': result.nameEn,
+                                'النوع': result.type || result.category,
+                                'المحافظة': result.governorateAr || result.governorateEn,
+                                'البلدة': result.localityAr
+                            };
+
+                            flyToLocation(lon, lat, displayName, props);
+
+                            // تظليل النتيجة المختارة
+                            document.querySelectorAll('.postal-result').forEach(r => r.style.background = 'rgba(255,255,255,0.16)');
+                            resultDiv.style.background = 'rgba(59,130,246,0.25)';
+                        };
+
+                        // ===== Auto-zoom على أول نتيجة بريدية فقط =====
+                        if (!firstZoomed && searchType === 'postal') {
+                            firstZoomed = true;
+                            map.flyTo({ center: [lon, lat], zoom: 16.8 });
+
+                            const autoProps = {
+                                'رمز بريدي': result.postalCode || result.code,
+                                'المنطقة': result.area || result.region,
+                                'المحافظة': result.governorate || result.governorateAr,
+                                'النوع': 'منطقة بريدية'
+                            };
+                            flyToLocation(lon, lat, displayName, autoProps);
+                        }
+                    } else {
+                        // لا توجد إحداثيات
+                        resultDiv.style.cursor = 'default';
+                        resultDiv.style.opacity = '0.6';
+                        const noLocationSpan = document.createElement('span');
+                        noLocationSpan.style.cssText = 'color: #ef4444; font-size: 0.8rem; font-style: italic;';
+                        noLocationSpan.textContent = '⚠️ الإحداثيات غير متوفرة';
+                        resultDiv.querySelector('div').appendChild(document.createElement('br'));
+                        resultDiv.querySelector('div').appendChild(noLocationSpan);
+                    }
+
+                    resultsList.appendChild(resultDiv);
+                });
+
+                // ===== ملخص بالأسفل =====
+                const summaryDiv = document.createElement('div');
+                summaryDiv.style.cssText = 'padding: 15px; margin-top: 10px; background: rgba(59,130,246,0.1); border-radius: 8px; font-size: 0.9rem; text-align: center;';
+                summaryDiv.innerHTML = `
+            📊 <strong>ملخص النتائج:</strong>
+<br>
+            العدد الإجمالي: ${results.length}
+<br>
+            النوع: ${searchType === 'postal' ? 'رموز بريدية' : 'أماكن'}
+<br>
+            ${results.filter(r => {
+                    const la = Number(r.latitude ?? r.lat ?? (Array.isArray(r.location) ? r.location[0] : r.location?.lat));
+                    const lo = Number(r.longitude ?? r.lng ?? r.lon ?? (Array.isArray(r.location) ? r.location[1] : r.location?.lng));
+                    return la != null && lo != null && !isNaN(la) && !isNaN(lo);
+                }).length} من ${results.length} لديها إحداثيات
+          `;
+                resultsList.appendChild(summaryDiv);
+            }
+
+
+            // Toggle filters popover
+            function toggleFilters() {
+                const popover = document.getElementById('filters-popover');
+                popover.classList.toggle('active');
+            }
+
+            // Sidebar functions
+            function showSidebar() {
+                document.getElementById('sidebar').classList.remove('collapsed');
+            }
+
+            function hideSidebar() {
+                document.getElementById('sidebar').classList.add('collapsed');
+            }
+
+            // Category scrolling
+            function scrollCats(direction) {
+                const navbar = document.getElementById('categories-navbar');
+                const scrollAmount = 200;
+                navbar.scrollBy({ left: direction * scrollAmount, behavior: 'smooth' });
+            }
+
+            // Building filtering (placeholder)
+            function filterBuildings(category) {
+                const buttons = document.querySelectorAll('.cat-btn');
+                buttons.forEach(btn => btn.classList.remove('active'));
+                document.querySelector(`[data-cat="${category}"]`).classList.add('active');
+
+                console.log(`Filtering by category: ${category}`);
+                // Add your filtering logic here
+            }
+
+            // Enter key support for search
+            document.getElementById('search-input').addEventListener('keypress', function (e) {
+                if (e.key === 'Enter') {
+                    performSearch();
+                }
+            });
+
+            map.on('load', () => {
+                // Communities highlight
+                const baseLayer = map.getLayer('communities');
+
+                if (baseLayer) {
+                    map.addLayer({
+                        id: 'communities-highlight',
+                        type: 'fill',
+                        source: baseLayer.source,
+                        'source-layer': baseLayer['source-layer'],
+                        
+                        : {
+                            'fill-color': '#0074D9',
+                            'fill-opacity': 0.5
+                        },
+                        filter: ['==', 'objectid', -1]
+                    });
+
+                    map.on('mousemove', 'communities', (e) => {
+                        map.getCanvas().style.cursor = 'pointer';
+
+                        if (e.features.length > 0) {
+                            const feature = e.features[0];
+                            const props = feature.properties || {};
+                            const objectid = props.objectid;
+                            const name = props.name || "بدون اسم";
+
+                            map.setFilter('communities-highlight', ['==', 'objectid', objectid]);
+
+                            if (hoverPopup) hoverPopup.remove();
+
+                            const html = `
+<strong>🏘️ Community:</strong> ${name}
+<br>
+<strong>📮 Postal Code:</strong> ${objectid}
+                    `;
+
+                            hoverPopup = new mapHero.Popup({ closeButton: false, closeOnClick: false })
+                                .setLngLat(e.lngLat)
+                                .setHTML(html)
+                                .addTo(map);
+                        }
+                    });
+
+                    map.on('mouseleave', 'communities', () => {
+                        map.getCanvas().style.cursor = '';
+                        map.setFilter('communities-highlight', ['==', 'objectid', -1]);
+                        if (hoverPopup) {
+                            hoverPopup.remove();
+                            hoverPopup = null;
+                        }
+                    });
+                }
+
+                // PostCode layer hover
+                map.on('mousemove', 'PostCode', (e) => {
+                    if (e.features.length > 0) {
+                        console.log("📦 PostCode feature properties:", e.features[0].properties);
+                    }
+                });
+
+                // Building click with postal code lookup
+                map.on('click', 'buildings', (e) => {
+                    const building = e.features[0];
+                    const props = building.properties || {};
+                    const coords = e.lngLat;
+
+                    let html = `<strong>🏢 Building Info</strong>
+<br>`;
+                    for (const [key, val] of Object.entries(props)) {
+                        html += `<strong>${key}:</strong> ${val}
+<br>`;
+                    }
+
+                    // Check for intersecting PostCode postal code
+                    const PostCode = map.queryRenderedFeatures(e.point, { layers: ['PostCode'] });
+                    if (PostCode.length > 0) {
+                        const rProps = PostCode[0].properties;
+                        const code = rProps?.postal;
+
+                        if (code) {
+                            html += `<strong>📮 Postal Code (PostCode):</strong> P${code}
+<br>`;
+                        } else {
+                            html += `<strong>📮 Postal Code:</strong> Not found in PostCode
+<br>`;
+                        }
+                    } else {
+                        html += `<strong>📮 Postal Code:</strong> Not inside PostCode
+<br>`;
+                    }
+
+                    new mapHero.Popup()
+                        .setLngLat(coords)
+                        .setHTML(html)
+                        .addTo(map);
+                });
+
+                // General map click for reverse geocoding
+                map.on('click', async (e) => {
+                    // Skip if clicked on a building
+                    const buildingFeatures = map.queryRenderedFeatures(e.point, { layers: ['buildings'] });
+                    if (buildingFeatures.length > 0) return;
+
+                    const lat = e.lngLat.lat;
+                    const lon = e.lngLat.lng;
+
+                    try {
+                        // Try both postal and place reverse geocoding
+                        const [postalResult, placeResult] = await Promise.allSettled([
+                            reverseGeocodePostal(lat, lon),
+                            reverseGeocodePlace(lat, lon)
+                        ]);
+
+                        let locationName = "
+                        ";
+                        let props = {};
+
+                        // Use place result if available
+                        if (placeResult.status === 'fulfilled' && placeResult.value?.data) {
+                            const placeData = placeResult.value.data;
+                            locationName = placeData.nameAr || placeData.nameEn || locationName;
+                            props = {
+                                'اسم المكان (عربي)': placeData.nameAr,
+                                'اسم المكان (إنجليزي)': placeData.nameEn,
+                                'النوع': placeData.type,
+                                'المحافظة': placeData.governorateAr
+                            };
+                        }
+
+                        // Add postal code info if available
+                        if (postalResult.status === 'fulfilled' && postalResult.value?.data) {
+                            const postalData = postalResult.value.data;
+                            props['رمز بريدي'] = postalData.code;
+                            props['منطقة بريدية'] = postalData.area;
+                            props['محافظة (بريدية)'] = postalData.governorate;
+                        }
+
+                        map.flyTo({ center: [lon, lat], zoom: 16 });
+                        flyToLocation(lon, lat, locationName, props);
+
+                    } catch (error) {
+                        console.error("Reverse geocoding error:", error);
+
+                        // Fallback to simple coordinates display
+                        const props = {
+                            'خط الطول': lon.toFixed(6),
+                            'خط العرض': lat.toFixed(6)
+                        };
+
+                        flyToLocation(lon, lat, "موقع مجهول", props);
+                    }
+                });
+
+                // Add autocomplete functionality
+                let autocompleteTimeout;
+                const searchInput = document.getElementById('search-input');
+
+                searchInput.addEventListener('input', function (e) {
+                    const query = e.target.value.trim();
+
+                    // Clear previous timeout
+                    if (autocompleteTimeout) {
+                        clearTimeout(autocompleteTimeout);
+                    }
+
+                    // Only trigger autocomplete for queries longer than 2 characters
+                    if (query.length > 2) {
+                        autocompleteTimeout = setTimeout(async () => {
+                            try {
+                                const suggestions = await getAutocomplete(query);
+                                if (suggestions?.data && suggestions.data.length > 0) {
+                                    console.log('Autocomplete suggestions via proxy:', suggestions.data);
+                                    // You can implement a dropdown here if needed
+                                }
+                            } catch (error) {
+                                console.error('Autocomplete error via proxy:', error);
+                            }
+                        }, 300); // 300ms delay
+                    }
+                });
+
+                // Test proxy connection when map loads
+                testProxyConnection();
+            });
+
+            // Close filters when clicking outside
+            document.addEventListener('click', function (e) {
+                const filtersPopover = document.getElementById('filters-popover');
+                const searchSettingsBtn = document.querySelector('.search-settings-btn');
+
+                if (!filtersPopover.contains(e.target) && !searchSettingsBtn.contains(e.target)) {
+                    filtersPopover.classList.remove('active');
+                }
+            });
+
+            // Handle search type change
+            document.querySelectorAll('input[name="search-type"]').forEach(radio => {
+                radio.addEventListener('change', function () {
+                    const searchInput = document.getElementById('search-input');
+                    if (this.value === 'postal') {
+                        searchInput.placeholder = 'ابحث بالرمز البريدي...';
+                    } else {
+                        searchInput.placeholder = 'ابحث باسم المكان...';
+                    }
+                });
+            });
+
+            // Initialize proxy connection test on page load
+            window.addEventListener('DOMContentLoaded', () => {
+                console.log('🚀 Palestinian Postal Code App with ASP.NET Proxy Loaded');
+                console.log(`📡 Proxy API Base URL: ${API_BASE}`);
+            });

@@ -1,0 +1,46 @@
+﻿@page
+@using Microsoft.AspNetCore.Identity.UI.V4.Pages.Account.Internal
+@model LoginModel
+
+@{
+    ViewData["Title"] = "تسجيل الدخول";
+}
+
+
+<div class="p-5 d-flex justify-content-center align-items-center" dir="ltr">
+    <div class="col-md-6 p-5 shadow-sm border rounded-5 ">
+        <h2 class="text-center mb-4 text-dark"> @ViewData["Title"] </h2>
+        <form id="account" method="post" >
+            @Html.AntiForgeryToken()
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+            <div class="mb-3">
+                <label asp-for="Input.Email" class="form-label"> البريد الالكتروني</label>
+                <input asp-for="Input.Email" class="form-control border border-dark" autocomplete="username" aria-required="true" />
+                <span asp-validation-for="Input.Email" class="text-danger"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="Input.Password" class="form-label">كلمة المور</label>
+                <input asp-for="Input.Password" class="form-control border border-dark" autocomplete="current-password" aria-required="true" />
+                <span asp-validation-for="Input.Password" class="text-danger"></span>
+            </div>
+            <div class="form-check small">
+                <input class="form-check-input" asp-for="Input.RememberMe" />
+                <label asp-for="Input.RememberMe" class="form-label">
+                    تذكرني؟
+                </label>
+            </div>
+            <div class="d-grid">
+                <button id="login-submit" type="submit" class="btn btn-dark">تسجيل دخول</button>
+            </div>
+            <div>
+               @*  <p>
+                    <a id="forgot-password" asp-page="./ForgotPassword">Forgot your password?</a>
+                </p> *@
+              @*   <p>
+                    <a asp-page="./Register" asp-route-returnUrl="@Model.ReturnUrl">Register as a new user</a>
+                </p> *@
+            </div>
+        </form>
+    </div>
+</div>
+

@@ -1,0 +1,28 @@
+﻿@page
+@model LogoutModel
+@{
+    ViewData["Title"] = "تسجيل الخروج";
+}
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="p-5 d-flex justify-content-center align-items-center">
+    <div class="col-md-6 p-5 shadow-sm border rounded-5 ">
+        <h2 class="text-center mb-4 text-dark"> @ViewData["Title"] </h2>
+        @{
+            if (User.Identity.IsAuthenticated)
+            {
+                <form dir="rtl" class="form-inline Lo_out" asp-area="Identity" asp-page="/Account/Logout" asp-route-returnUrl="@Url.Page("/", new { area = "" })" method="post">
+                    <button type="submit" class="nav-link btn btn-link text-bg-danger " style="color:blue">اضغط هنا لتسجيل الخروج</button>
+                </form>
+            }
+            else
+            {
+                <p>You have successfully logged out of the application.</p>
+            }
+        }
+
+    </div>
+</div>
+

@@ -1,0 +1,45 @@
+﻿@page
+@using Microsoft.AspNetCore.Identity
+@inject UserManager<IdentityUser> UserManager
+@inject SignInManager<IdentityUser> SignInManager
+@model RegisterModel
+
+@{
+    ViewData["Title"] = "تسجيل مستخدم جديد ";
+}
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="p-5 d-flex justify-content-center align-items-center">
+    <div class="col-md-6 p-5 shadow-sm border rounded-5 ">
+        <h2 class="text-center mb-4 text-dark"> @ViewData["Title"] </h2>
+        <form id="registerForm" asp-route-returnUrl="@Model.ReturnUrl" method="post">
+            @Html.AntiForgeryToken()
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+            <div class="mb-3">
+                <label asp-for="Input.Email" class="form-label">الايميل</label>
+                <input asp-for="Input.Email" class="form-control border border-dark" aria-required="true" />
+                <span asp-validation-for="Input.Email" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Input.Password" class="form-label">كلمة المرور</label>
+                <input asp-for="Input.Password" type="password" class="form-control border border-dark" aria-required="true" autocomplete="new-password" />
+                <span asp-validation-for="Input.Password" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Input.ConfirmPassword" class="form-label">تأكيد كلمة المرور</label>
+                <input asp-for="Input.ConfirmPassword" type="password" class="form-control border border-dark" aria-required="true" autocomplete="new-password" />
+                <span asp-validation-for="Input.ConfirmPassword" class="text-danger"></span>
+            </div>
+
+            <div class="d-grid">
+                <button id="registerSubmit" type="submit" class="btn btn-dark">اضافة</button>
+            </div>
+        </form>
+    </div>
+</div>
+
